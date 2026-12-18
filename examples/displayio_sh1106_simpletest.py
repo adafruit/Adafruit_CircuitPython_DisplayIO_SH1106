@@ -3,16 +3,23 @@
 #
 # SPDX-License-Identifier: Unlicense
 
+import sys
+
 import board
 import busio
 import displayio
+import supervisor
 import terminalio
 from adafruit_display_text import label
 from fourwire import FourWire
 
 import adafruit_displayio_sh1106
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 spi = busio.SPI(board.SCK, board.MOSI)
 display_bus = FourWire(
@@ -27,6 +34,9 @@ WIDTH = 128
 HEIGHT = 64
 BORDER = 5
 display = adafruit_displayio_sh1106.SH1106(display_bus, width=WIDTH, height=HEIGHT)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 # Make the display context
 splash = displayio.Group()
